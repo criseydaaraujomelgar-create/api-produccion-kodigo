@@ -2,10 +2,10 @@
 
 Proyecto backend construido con Node.js, Express y PostgreSQL, preparado para un entorno de producción usando variables de entorno, monitoreo, plan de backups y despliegue automatizado.
 
-## Integrantes
-- Nombre integrante 1
-- Nombre integrante 2
-- Nombre integrante 3
+## Integrantes Grupo#17
+- Nombre integrante 1: Criseyda Guadalupe Araujo Melgar
+- Nombre integrante 2: Claudia Stefani Menjivar
+  
 
 ## Tecnologías utilizadas
 - Node.js
