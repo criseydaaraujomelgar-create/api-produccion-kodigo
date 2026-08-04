@@ -34,3 +34,4 @@ Respuesta esperada:
   "uptimeSeconds": 120,
   "timestamp": "2026-08-04T00:00:00.000Z"
 }
+API en producción: https://api-kodigo.onrender.com/health
