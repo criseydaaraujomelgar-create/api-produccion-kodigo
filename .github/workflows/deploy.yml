@@ -1,0 +1,69 @@
+name: CI/CD API Producción
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ci:
+    name: Integración continua
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint de sintaxis
+        run: npm run lint
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+  deploy:
+    name: Despliegue automático
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Disparar despliegue en Render
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "Falta el secreto RENDER_DEPLOY_HOOK"
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+
+      - name: Verificar endpoint /health
+        if: ${{ vars.API_HEALTH_URL != '' }}
+        continue-on-error: true
+        run: |
+          echo "Esperando despliegue..."
+          for i in $(seq 1 20); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$API_HEALTH_URL" || true)
+            if [ "$STATUS" = "200" ]; then
+              echo "Health check correcto"
+              exit 0
+            fi
+            echo "Intento $i: status $STATUS"
+            sleep 30
+          done
+          echo "No fue posible verificar /health automáticamente"
+          exit 1
+        env:
+          API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
